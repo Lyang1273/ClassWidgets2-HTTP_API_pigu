@@ -446,6 +446,8 @@ curl "http://localhost:8080/system/media/command?command=toggle"
 > [!WARNING]
 > 危险接口！执行任意 Python 代码，可能破坏系统。
 
+该接口受「调试模式」开关控制，默认关闭。关闭时请求会返回 `403`，需要在插件设置页「调试 → 调试模式」中手动开启后才能使用。
+
 执行远端下发的 Python 代码。执行前会在运行 ClassWidgets 的电脑上弹出确认对话框，用户拒绝则返回 `0`，同意则执行并返回 `1`。
 
 | 参数 | 说明 |

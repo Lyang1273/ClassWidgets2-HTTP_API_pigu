@@ -4,6 +4,10 @@ from .. import verify
 
 
 def handle_save(ctx, query, body):
+    config = getattr(ctx, "config", None)
+    if config is None or not getattr(config, "debug", False):
+        return error(403, "Forbidden")
+
     if body is not None:
         code = body.get('code')
     else:

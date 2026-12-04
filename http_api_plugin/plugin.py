@@ -101,6 +101,27 @@ class Plugin(CW2Plugin):
     def getBaseUrl(self):
         return f"http://127.0.0.1:{self.getPort()}/"
 
+    @Slot(result=bool)
+    def isDebugEnabled(self):
+        return bool(self.config and self.config.debug)
+
+    @Slot(bool, result=str)
+    def applyDebugEnabled(self, enabled):
+        if self.config is None:
+            return "配置尚未加载"
+        enabled = bool(enabled)
+        if enabled == self.config.debug:
+            return ""
+        self.config.debug = enabled
+        try:
+            save_config(self.config, os.path.join(self.plugin_dir, "config.json"))
+        except Exception as e:
+            self.config.debug = not enabled
+            logger.error(f"保存配置失败: {e}")
+            return f"保存配置失败: {e}"
+        logger.info(f"调试模式已{'开启' if enabled else '关闭'}")
+        return ""
+
     @Slot()
     def openInBrowser(self):
         webbrowser.open(self.getBaseUrl())

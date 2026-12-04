@@ -11,6 +11,7 @@ PluginPage {
 
     property int port: 8080
     property bool running: false
+    property bool debugEnabled: false
 
     Component.onCompleted: refreshState()
 
@@ -24,6 +25,8 @@ PluginPage {
         port = backend.getPort()
         running = backend.isServerRunning()
         portSpinBox.value = port
+        debugEnabled = backend.isDebugEnabled()
+        debugSwitch.checked = debugEnabled
     }
 
     function apply() {
@@ -74,6 +77,34 @@ PluginPage {
                 icon.name: "ic_fluent_arrow_sync_20_regular"
                 text: qsTr("保存并重启")
                 onClicked: apply()
+            }
+        }
+
+        Text {
+            text: qsTr("调试")
+            typography: Typography.BodyStrong
+        }
+
+        SettingItem {
+            Layout.fillWidth: true
+            title: qsTr("调试模式")
+            description: qsTr("开启后允许通过 /debug/exec 执行任意 Python 代码进行远程调试，可能增加设备被攻击的风险。如果你不知道其用途，请将其关闭")
+
+            Switch {
+                id: debugSwitch
+                onToggled: {
+                    if (!backend || checked === root.debugEnabled) return
+                    const err = backend.applyDebugEnabled(checked)
+                    if (err && err.length > 0) {
+                        RinWindow.showToast(err)
+                        checked = root.debugEnabled
+                    } else {
+                        root.debugEnabled = checked
+                        RinWindow.showToast(checked
+                            ? qsTr("调试模式已开启，你的设备可能易受攻击。")
+                            : qsTr("调试模式已关闭"))
+                    }
+                }
             }
         }
     }
